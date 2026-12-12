@@ -35,8 +35,14 @@ The GitHub Actions workflow builds from `vendor/geyser` and
 source tree from the upstream repositories during the build.
 
 Geyser is built with Java 25. Floodgate is built with Java 17 and a Java 8
-toolchain. The resulting Spigot JARs and build metadata are uploaded together
-as the `crossbridge-paper-26.4` artifact.
+toolchain. The first repository-local build completed successfully on
+2026-12-12 in [GitHub Actions run 49005159253](https://github.com/CelestialCorp/CrossBridge/actions/runs/49005159253).
+Both Spigot JARs and build metadata were uploaded in the
+`crossbridge-paper-26.4` artifact (about 57 MiB). The ZIP and both JAR
+archives were checked for integrity, and both plugin descriptors were present.
+
+This verifies compilation and packaging. It does not replace installing these
+newly generated JARs on a live Paper 26.4 server and repeating the runtime tests.
 
 ## Runtime evidence (2026-12-12)
 

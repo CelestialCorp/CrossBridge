@@ -106,7 +106,9 @@ notices. See [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 ## Status
 
-The full source import into CrossBridge has completed successfully. The build
-workflow has been switched to use the vendored source trees; its first
-repository-local build is being validated. The runtime baseline above has been
-tested, but broader Minecraft protocol and gameplay coverage remains ongoing.
+The full source import into CrossBridge has completed successfully. The first
+repository-local build completed successfully: both Spigot JARs were generated,
+uploaded together, downloaded, and checked for archive integrity and plugin
+metadata. The newly generated JARs still need a fresh runtime installation test;
+the runtime evidence above refers to the earlier tested baseline. Broader
+Minecraft protocol and gameplay coverage remains ongoing.

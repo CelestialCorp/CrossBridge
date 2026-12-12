@@ -23,6 +23,9 @@ jobs:
     name: Build Paper 26.4 plugins from vendored sources
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # Consumed by both upstream build systems for generated plugin version metadata.
+      BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Checkout CrossBridge with vendored source trees
         uses: actions/checkout@v4
@@ -105,6 +108,8 @@ jobs:
         run: |
           {
             echo "Target server: Paper 26.4"
+            echo "GitHub Actions run: ${{ github.run_id }}"
+            echo "Build number: ${{ github.run_number }}"
             echo "Build source: vendored files in this CrossBridge commit"
             cat vendor/UPSTREAM-REVISIONS.txt
             echo "Compatibility overlay: DISPENSE_BEHAVIOR registry reader; biome palette capacity 4096"

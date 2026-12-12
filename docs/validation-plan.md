@@ -14,10 +14,10 @@
 - [x] Build workflow checks out the CrossBridge repository itself.
 - [x] Compatibility overlay uses local vendored source paths and validates
       each expected source anchor.
-- [ ] Build Geyser-Spigot shadow JAR from `vendor/geyser/`.
-- [ ] Build Floodgate-Spigot shadow JAR from `vendor/floodgate/`.
-- [ ] Upload both JARs and build metadata as one artifact.
-- [ ] Download and inspect the resulting JARs.
+- [x] Build Geyser-Spigot shadow JAR from `vendor/geyser/` (2026-12-12).
+- [x] Build Floodgate-Spigot shadow JAR from `vendor/floodgate/` (2026-12-12).
+- [x] Upload both JARs and build metadata as one artifact (run 49005159253).
+- [x] Download and inspect the resulting JARs; ZIP/JAR integrity and plugin descriptors verified.
 
 ## Runtime test matrix
 
@@ -38,4 +38,4 @@
 | Lifecycle | Death, respawn and reconnect | Not yet tested |
 | Load | Sustained multi-player session | Not yet tested |
 
-A passed basic test is not a claim of full Minecraft protocol compatibility.
+The newly compiled JARs have passed build and archive checks but have not yet been reinstalled for a fresh live-server test. A passed basic test is not a claim of full Minecraft protocol compatibility.
