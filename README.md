@@ -2,75 +2,111 @@
 
 **Java and Bedrock, connected.**
 
-CrossBridge is an independent build and compatibility workspace for running
-Geyser and Floodgate together on Paper servers, beginning with Minecraft 26.4.
+CrossBridge is an independent build and compatibility workspace for Geyser and
+Floodgate on Paper servers, starting with Minecraft 26.4.
 
-> CrossBridge is not an official GeyserMC project and does not replace the
-> upstream Geyser or Floodgate projects. It builds on their source code and
-> preserves attribution and upstream licensing.
+> CrossBridge is not an official GeyserMC project or release. It redistributes
+> upstream source code with attribution and the applicable license files.
 
-## Goals
+## Project goals
 
-- Keep Geyser and Floodgate source revisions pinned and reproducible.
-- Maintain compatibility changes as reviewable patches.
-- Build plugin JARs with GitHub Actions.
-- Record build inputs, outputs, and test evidence.
-- Avoid claiming compatibility beyond what has been tested.
+- Keep the complete Geyser and Floodgate source trees inside this repository.
+- Pin upstream revisions so builds are reproducible.
+- Maintain Paper 26.4 compatibility changes as a small, reviewable overlay.
+- Build both Spigot plugin JARs through GitHub Actions.
+- Record build inputs and runtime validation without overstating compatibility.
 
-## Current baseline: Paper 26.4
+## Source code included
 
-The initial working build was tested on Paper `26.4-64` with Java 25.
+The complete source trees are committed directly to this repository:
 
-Pinned source revisions used by the tested build:
-
-| Component | Source | Revision |
+| Component | Directory | Pinned source |
 |---|---|---|
-| Geyser integration | `DeGrinch/Geyser` | `4336630641fb72eac4f37b8093c10bb1240b7cbe` |
-| Floodgate | `GeyserMC/Floodgate` | `ecd8c4a414bf552a35672f45d957c8f59c72d023` |
-| MCProtocolLib submodule | upstream dependency | `16324ad22c8e4bdbd420400ff813d7ad485f51d2` |
-| Mappings | upstream dependency | `2e7e7ac94e2ad4d202cc2f89f4a117347b3513ee` |
-| Cloud-Minecraft | upstream dependency | `67120fc53605f57a6f0621a8a259497c8dd79dc3` |
+| Geyser | `vendor/geyser/` | `DeGrinch/Geyser` |
+| Floodgate | `vendor/floodgate/` | `GeyserMC/Floodgate` |
 
-Compatibility overlay applied during the tested build:
+The Git submodule contents needed by these builds have also been materialized
+inside the corresponding `vendor/` trees as ordinary tracked files. A clean
+clone or fork of CrossBridge therefore contains the source code without needing
+to clone those upstream repositories again.
+
+Exact revisions are recorded in `vendor/UPSTREAM-REVISIONS.txt` and
+`config/upstream-versions.env`. Upstream license files and source notices are
+retained alongside the code.
+
+## Paper 26.4 compatibility overlay
+
+The build applies three narrowly scoped edits to the vendored Geyser source
+before compilation:
+
 1. Add the `DISPENSE_BEHAVIOR` registry key.
-2. Register that key with `JavaRegistryReader.UNIT`.
-3. Set the BIOME palette capacity to `4096`.
+2. Register it with `JavaRegistryReader.UNIT`.
+3. Increase the BIOME palette capacity from `64` to `4096` in the vendored
+   MCProtocolLib source.
 
-The overlay was applied by the CI workflow in the original build workspace.
-The exact full upstream source files should be checked out at the pinned
-revisions before converting these edits into standalone source patches.
+The script `scripts/apply-paper-26.4-compat.py` checks that each source anchor
+matches exactly once. It fails instead of silently patching an unexpected
+source revision. The CI runner applies the overlay to its temporary checkout;
+the committed upstream source remains unchanged.
 
-## Verified runtime checks
+## Build your own JARs
 
-The December 12, 2026 test on Paper 26.4 confirmed:
+The workflow **Build Geyser 26.4 + Floodgate** compiles both plugins from the
+local `vendor/` directories and uploads them together as the
+`crossbridge-paper-26.4` artifact.
+
+To build from a fork:
+
+1. Fork `CelestialCorp/CrossBridge`.
+2. Open the **Actions** tab in your fork.
+3. Select **Build Geyser 26.4 + Floodgate**.
+4. Choose **Run workflow**.
+5. When it finishes, download the `crossbridge-paper-26.4` artifact.
+
+The workflow also runs on pushes to `main` that change the vendored sources,
+build scripts, configuration, or the workflow itself. The build uses Java 25
+for Geyser and Java 17 plus a Java 8 toolchain for Floodgate.
+
+## Runtime validation baseline
+
+On December 12, 2026, the initial Paper 26.4 runtime test confirmed:
+
 - Paper, Geyser, and Floodgate started without plugin startup exceptions.
-- A Java client joined.
-- A Bedrock client joined through Geyser and Floodgate.
-- Java-to-Bedrock teleport worked.
-- Bedrock chest interaction, crafting, sleeping, and advancements were tested.
+- Java and Bedrock clients joined the same world.
+- A Java-to-Bedrock teleport worked.
+- The Bedrock client opened a chest, crafted, slept, and received advancements.
 
-This is evidence of basic functionality, not a guarantee of complete
-compatibility. Combat, block interactions, furnaces, dimensions, respawn,
-performance, and broader protocol coverage still require testing.
+These tests demonstrate basic cross-play functionality, not complete protocol
+compatibility. Additional validation is listed in
+[`docs/validation-plan.md`](docs/validation-plan.md).
 
 ## Repository layout
 
 ```text
 CrossBridge/
-├── .github/workflows/   # reproducible build and validation workflows
-├── docs/                # compatibility notes and test records
-├── patches/             # source patches against pinned upstream revisions
-└── README.md
+├── .github/workflows/       # vendor import and JAR build workflows
+├── config/                  # pinned upstream versions
+├── docs/                    # compatibility notes and validation plan
+├── scripts/                 # compatibility overlay
+├── vendor/
+│   ├── geyser/              # complete Geyser source and dependency sources
+│   ├── floodgate/           # complete Floodgate source
+│   └── UPSTREAM-REVISIONS.txt
+├── README.md
+└── THIRD_PARTY.md
 ```
 
-## Licensing
+## Licensing and attribution
 
-Geyser and Floodgate are separate upstream projects with their own licenses
-and attribution requirements. CrossBridge must preserve their license files,
-copyright notices, and source attribution when redistributing source or
-compiled artifacts. Review each upstream license before publishing binaries.
+Geyser, Floodgate, and their dependencies remain separate upstream projects.
+CrossBridge retains the upstream license files and notices in the vendored
+source trees. Review the corresponding licenses before redistributing source
+or compiled artifacts, and do not remove upstream copyright or attribution
+notices. See [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 ## Status
 
-Early development. The Paper 26.4 build described above is a tested baseline;
-the repository is being organized to make future builds reproducible.
+The full source import into CrossBridge has completed successfully. The build
+workflow has been switched to use the vendored source trees; its first
+repository-local build is being validated. The runtime baseline above has been
+tested, but broader Minecraft protocol and gameplay coverage remains ongoing.

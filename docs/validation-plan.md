@@ -1,14 +1,23 @@
 # CrossBridge validation plan
 
+## Source import
+
+- [x] Import the pinned Geyser source tree into `vendor/geyser/`.
+- [x] Import the pinned Floodgate source tree into `vendor/floodgate/`.
+- [x] Materialize the required recursive Git submodule contents as tracked
+      source files.
+- [x] Verify upstream README and license files are present.
+- [x] Record source revisions in `vendor/UPSTREAM-REVISIONS.txt`.
+
 ## Automated build checks
 
-- [ ] Checkout exact pinned Geyser commit and recursive submodules.
-- [ ] Apply compatibility overlay; fail if source anchors do not match exactly once.
-- [ ] Build Geyser-Spigot shadow JAR.
-- [ ] Checkout exact pinned Floodgate commit and submodules.
-- [ ] Build Floodgate-Spigot shadow JAR.
+- [x] Build workflow checks out the CrossBridge repository itself.
+- [x] Compatibility overlay uses local vendored source paths and validates
+      each expected source anchor.
+- [ ] Build Geyser-Spigot shadow JAR from `vendor/geyser/`.
+- [ ] Build Floodgate-Spigot shadow JAR from `vendor/floodgate/`.
 - [ ] Upload both JARs and build metadata as one artifact.
-- [ ] Record all resolved source revisions.
+- [ ] Download and inspect the resulting JARs.
 
 ## Runtime test matrix
 
