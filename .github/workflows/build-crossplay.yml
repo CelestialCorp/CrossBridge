@@ -40,37 +40,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Apply Paper 26.4 compatibility overlay
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          def replace_once(path, old, new):
-              file = Path(path)
-              source = file.read_text()
-              count = source.count(old)
-              if count != 1:
-                  raise SystemExit(f"Expected one match in {path}, found {count}")
-              file.write_text(source.replace(old, new, 1))
-
-          replace_once(
-              "Geyser-26.4/core/src/main/java/org/geysermc/geyser/registry/java/JavaRegistries.java",
-              '    public static final JavaRegistryKey<RegistryUnit> BLOCK_TRANSFORMER = create("block_transformer");',
-              '    public static final JavaRegistryKey<RegistryUnit> BLOCK_TRANSFORMER = create("block_transformer");\n'
-              '    public static final JavaRegistryKey<RegistryUnit> DISPENSE_BEHAVIOR = create("dispense_behavior");'
-          )
-          replace_once(
-              "Geyser-26.4/core/src/main/java/org/geysermc/geyser/registry/java/reader/JavaRegistryReaders.java",
-              "        register(JavaRegistries.BLOCK_TRANSFORMER, JavaRegistryReader.UNIT);",
-              "        register(JavaRegistries.BLOCK_TRANSFORMER, JavaRegistryReader.UNIT);\n"
-              "        register(JavaRegistries.DISPENSE_BEHAVIOR, JavaRegistryReader.UNIT);"
-          )
-          replace_once(
-              "Geyser-26.4/dependencies/MCProtocolLib/protocol/src/main/java/org/geysermc/mcprotocollib/protocol/data/game/chunk/palette/PaletteType.java",
-              "    BIOME(1, 3, 64),",
-              "    BIOME(1, 3, 4096),"
-          )
-          PY
+        run: python3 scripts/apply-paper-26.4-compat.py
 
       - name: Build Geyser-Spigot for Paper 26.4
         working-directory: Geyser-26.4
