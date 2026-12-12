@@ -30,18 +30,33 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Clone pinned upstream repositories with submodules
+      - name: Clone pinned upstream repositories
         shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
+          git --version
+          git clone --filter=blob:none --no-checkout https://github.com/DeGrinch/Geyser.git /tmp/geyser
+          git -C /tmp/geyser checkout --detach 4336630641fb72eac4f37b8093c10bb1240b7cbe
+          git clone --filter=blob:none --no-checkout https://github.com/GeyserMC/Floodgate.git /tmp/floodgate
+          git -C /tmp/floodgate checkout --detach ecd8c4a414bf552a35672f45d957c8f59c72d023
 
-          git clone --recurse-submodules https://github.com/DeGrinch/Geyser.git /tmp/geyser
-          git -C /tmp/geyser checkout 4336630641fb72eac4f37b8093c10bb1240b7cbe
+      - name: Initialize Geyser submodules
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git -C /tmp/geyser submodule sync --recursive
           git -C /tmp/geyser submodule update --init --recursive
 
-          git clone --recurse-submodules https://github.com/GeyserMC/Floodgate.git /tmp/floodgate
-          git -C /tmp/floodgate checkout ecd8c4a414bf552a35672f45d957c8f59c72d023
-          git -C /tmp/floodgate submodule update --init --recursive
+      - name: Initialize Floodgate submodules
+        shell: bash
+        run: |
+          set -euxo pipefail
+          if test -f /tmp/floodgate/.gitmodules; then
+            git -C /tmp/floodgate submodule sync --recursive
+            git -C /tmp/floodgate submodule update --init --recursive
+          else
+            echo "Floodgate has no submodules."
+          fi
 
       - name: Vendor source trees into repository
         shell: bash
