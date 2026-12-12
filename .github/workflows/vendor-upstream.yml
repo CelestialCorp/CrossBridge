@@ -1,0 +1,93 @@
+name: Vendor complete upstream sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type VENDOR to import the pinned Geyser and Floodgate source trees"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crossbridge-vendor-sources
+  cancel-in-progress: false
+
+jobs:
+  vendor:
+    if: ${{ inputs.confirm == 'VENDOR' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout CrossBridge
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Clone pinned upstream repositories with submodules
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git clone --recurse-submodules https://github.com/DeGrinch/Geyser.git /tmp/geyser
+          git -C /tmp/geyser checkout 4336630641fb72eac4f37b8093c10bb1240b7cbe
+          git -C /tmp/geyser submodule update --init --recursive
+
+          git clone --recurse-submodules https://github.com/GeyserMC/Floodgate.git /tmp/floodgate
+          git -C /tmp/floodgate checkout ecd8c4a414bf552a35672f45d957c8f59c72d023
+          git -C /tmp/floodgate submodule update --init --recursive
+
+      - name: Vendor source trees into repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p vendor
+          rm -rf vendor/geyser vendor/floodgate
+          mkdir -p vendor/geyser vendor/floodgate
+
+          # Copy complete checked-out working trees, including populated submodules.
+          # Exclude Git metadata so the files become part of the CrossBridge repository.
+          rsync -a --exclude='.git' /tmp/geyser/ vendor/geyser/
+          rsync -a --exclude='.git' /tmp/floodgate/ vendor/floodgate/
+
+          cat > vendor/UPSTREAM-REVISIONS.txt <<'EOF'
+          Geyser source: DeGrinch/Geyser
+          Commit: 4336630641fb72eac4f37b8093c10bb1240b7cbe
+
+          Floodgate source: GeyserMC/Floodgate
+          Commit: ecd8c4a414bf552a35672f45d957c8f59c72d023
+
+          Geyser submodules were initialized recursively at the pinned Geyser commit.
+          Floodgate submodules were initialized recursively at the pinned Floodgate commit.
+          EOF
+
+      - name: Verify vendored source and license files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f vendor/geyser/README.md
+          test -f vendor/floodgate/README.md
+          find vendor/geyser vendor/floodgate -type f \( -iname 'LICENSE' -o -iname 'LICENSE.md' -o -iname 'COPYING' \) -print
+          echo "Vendored source sizes:"
+          du -sh vendor/geyser vendor/floodgate
+          echo "File counts:"
+          find vendor/geyser -type f | wc -l
+          find vendor/floodgate -type f | wc -l
+
+      - name: Commit vendored source trees
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/
+          if git diff --cached --quiet; then
+            echo "Vendored source already matches the repository; nothing to commit."
+            exit 0
+          fi
+          git commit -m "Vendor pinned Geyser and Floodgate source trees"
+          git push origin HEAD:main
