@@ -1,0 +1,16 @@
+# Gradle
+.gradle/
+**/build/
+
+# IDEs
+.idea/
+.vscode/
+
+# Build outputs
+*.jar
+*.class
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
