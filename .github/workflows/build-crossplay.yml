@@ -39,6 +39,33 @@ jobs:
           echo "Vendored source tree verified."
           cat vendor/UPSTREAM-REVISIONS.txt
 
+      - name: Initialize local Git metadata for vendored builds
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          init_vendor_git() {
+            local dir="$1"
+            local remote="$2"
+            git -C "$dir" init --quiet
+            git -C "$dir" config user.name "CrossBridge CI"
+            git -C "$dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$dir" remote add origin "$remote"
+            git -C "$dir" -c commit.gpgsign=false commit --allow-empty -m "CrossBridge CI build metadata"
+            git -C "$dir" branch -M crossbridge-paper-26.4
+          }
+
+          # Upstream Gradle builds use Git metadata to populate generated version
+          # constants. The vendored source trees intentionally do not contain
+          # upstream .git directories, so create local, temporary metadata.
+          init_vendor_git vendor/geyser https://github.com/DeGrinch/Geyser.git
+          init_vendor_git vendor/floodgate https://github.com/GeyserMC/Floodgate.git
+
+          echo "Geyser branch: $(git -C vendor/geyser branch --show-current)"
+          echo "Geyser commit: $(git -C vendor/geyser rev-parse --short HEAD)"
+          echo "Floodgate branch: $(git -C vendor/floodgate branch --show-current)"
+          echo "Floodgate commit: $(git -C vendor/floodgate rev-parse --short HEAD)"
+
       - name: Set up Java 25 for Geyser
         uses: actions/setup-java@v4
         with:
