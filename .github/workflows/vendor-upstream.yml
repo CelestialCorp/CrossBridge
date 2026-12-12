@@ -1,6 +1,10 @@
 name: Vendor complete upstream sources
 
 on:
+  push:
+    paths:
+      - ".github/workflows/vendor-upstream.yml"
+      - ".vendor-import-trigger"
   workflow_dispatch:
     inputs:
       confirm:
@@ -17,7 +21,7 @@ concurrency:
 
 jobs:
   vendor:
-    if: ${{ inputs.confirm == 'VENDOR' }}
+    if: ${{ github.event_name == 'push' || inputs.confirm == 'VENDOR' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
