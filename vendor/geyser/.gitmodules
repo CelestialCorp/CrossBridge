@@ -1,0 +1,13 @@
+[submodule "core/src/main/resources/mappings"]
+	path = core/src/main/resources/mappings
+	url = https://github.com/DeGrinch/mappings.git
+[submodule "core/src/main/resources/languages"]
+	path = core/src/main/resources/languages
+	url = https://github.com/GeyserMC/languages.git
+[submodule "dependencies/MCProtocolLib"]
+	path = dependencies/MCProtocolLib
+	url = https://github.com/DeGrinch/MCProtocolLib.git
+	branch = feature/26.4-cmo
+[submodule "dependencies/cloud-minecraft"]
+	path = dependencies/cloud-minecraft
+	url = https://github.com/Incendo/cloud-minecraft.git

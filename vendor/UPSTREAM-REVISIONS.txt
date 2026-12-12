@@ -1,0 +1,8 @@
+Geyser source: DeGrinch/Geyser
+Commit: 4336630641fb72eac4f37b8093c10bb1240b7cbe
+
+Floodgate source: GeyserMC/Floodgate
+Commit: ecd8c4a414bf552a35672f45d957c8f59c72d023
+
+Geyser submodules were initialized recursively at the pinned Geyser commit.
+Floodgate submodules were initialized recursively at the pinned Floodgate commit.
