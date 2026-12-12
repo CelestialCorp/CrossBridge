@@ -9,6 +9,7 @@ on:
       - ".github/workflows/build-crossplay.yml"
       - "scripts/**"
       - "config/**"
+      - "vendor/**"
 
 permissions:
   contents: read
@@ -19,24 +20,30 @@ concurrency:
 
 jobs:
   build:
-    name: Build Paper 26.4 plugins
+    name: Build Paper 26.4 plugins from vendored sources
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Checkout integrated Geyser 26.4 source
+      - name: Checkout CrossBridge with vendored source trees
         uses: actions/checkout@v4
-        with:
-          repository: DeGrinch/Geyser
-          ref: 4336630641fb72eac4f37b8093c10bb1240b7cbe
-          path: Geyser-26.4
-          submodules: recursive
+
+      - name: Verify vendored source trees
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f vendor/geyser/README.md
+          test -f vendor/geyser/gradlew
+          test -f vendor/floodgate/README.md
+          test -f vendor/floodgate/gradlew
+          test -f vendor/UPSTREAM-REVISIONS.txt
+          echo "Vendored source tree verified."
+          cat vendor/UPSTREAM-REVISIONS.txt
 
       - name: Set up Java 25 for Geyser
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "25"
-          cache: gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -45,16 +52,8 @@ jobs:
         run: python3 scripts/apply-paper-26.4-compat.py
 
       - name: Build Geyser-Spigot for Paper 26.4
-        working-directory: Geyser-26.4
+        working-directory: vendor/geyser
         run: ./gradlew --no-daemon :spigot:shadowJar
-
-      - name: Checkout Floodgate source
-        uses: actions/checkout@v4
-        with:
-          repository: GeyserMC/Floodgate
-          ref: ecd8c4a414bf552a35672f45d957c8f59c72d023
-          path: Floodgate
-          submodules: recursive
 
       - name: Set up Java 8 toolchain for Floodgate
         uses: actions/setup-java@v4
@@ -68,8 +67,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Build Floodgate-Spigot
-        working-directory: Floodgate
+      - name: Build Floodgate-Spigot from vendored source
+        working-directory: vendor/floodgate
         env:
           ORG_GRADLE_JAVA_INSTALLATIONS_FROM_ENV: JAVA_HOME_8_X64
         run: ./gradlew --no-daemon :spigot:shadowJar
@@ -78,11 +77,9 @@ jobs:
         shell: bash
         run: |
           {
-            echo "Geyser repository: DeGrinch/Geyser"
-            echo "Geyser commit: 4336630641fb72eac4f37b8093c10bb1240b7cbe"
-            echo "Floodgate repository: GeyserMC/Floodgate"
-            echo "Floodgate commit: ecd8c4a414bf552a35672f45d957c8f59c72d023"
             echo "Target server: Paper 26.4"
+            echo "Build source: vendored files in this CrossBridge commit"
+            cat vendor/UPSTREAM-REVISIONS.txt
             echo "Compatibility overlay: DISPENSE_BEHAVIOR registry reader; biome palette capacity 4096"
           } > BUILD-INFO.txt
 
@@ -93,6 +90,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: |
-            Geyser-26.4/bootstrap/spigot/build/libs/Geyser-Spigot.jar
-            Floodgate/spigot/build/libs/floodgate-spigot.jar
+            vendor/geyser/bootstrap/spigot/build/libs/Geyser-Spigot.jar
+            vendor/floodgate/spigot/build/libs/floodgate-spigot.jar
             BUILD-INFO.txt
